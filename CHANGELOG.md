@@ -4,6 +4,16 @@ All notable changes to the **thisway** binaries are documented here. This
 project adheres to [Semantic Versioning](https://semver.org/) and the format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.1] — 2026-07-28
+
+### Fixed
+- **X-Forwarded-For pass-through.** The inbound `X-Forwarded-For` chain is now
+  preserved and extended toward the origin (the LB's hop is appended), instead
+  of being replaced with only the immediate peer. Behind Cloudflare this means
+  the origin's `X-Forwarded-For` again shows the real client IP rather than
+  Cloudflare's edge IP. `X-Forwarded-Host`/`X-Forwarded-Proto` and all other
+  client headers were already forwarded; `strip_xff` still removes the header.
+
 ## [1.0.0] — 2026-07-28
 
 First public binary release. Built as a single static binary with zero runtime
@@ -61,4 +71,5 @@ dependencies (Go standard library only) for `linux/amd64`, `linux/arm64`,
 - Prometheus `/metrics` (latency histograms, per-origin counters) and
   structured logs (text/JSON) with `CF-Ray` correlation.
 
+[1.0.1]: https://github.com/ijasonwhite/thisway-lb/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ijasonwhite/thisway-lb/releases/tag/v1.0.0
