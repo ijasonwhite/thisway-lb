@@ -1,0 +1,113 @@
+{
+  "listen": ":8080",
+  "listen_tls": "",
+  "tls_cert": "",
+  "tls_key": "",
+  "tls_certs": [
+    {
+      "label": "example.com",
+      "cert": "/etc/thisway/tls.d/example.com.crt",
+      "key": "/etc/thisway/tls.d/example.com.key"
+    }
+  ],
+  "tls_client_ca": "",
+  "origin_tls_skip_verify": true,
+  "admin_listen": "127.0.0.1:9090",
+  "admin_token": "",
+  "persist_changes": true,
+  "web_enabled": false,
+  "web_listen": "127.0.0.1:8976",
+  "web_allowed_ips": [
+    "127.0.0.1/32",
+    "::1/128"
+  ],
+  "web_username": "admin",
+  "web_password_hash": "",
+  "web_session_secret": "",
+  "web_session_ttl_seconds": 28800,
+  "strategy": "affinity",
+  "affinity_cookie": "lb_aff",
+  "affinity_cookie_secret": "change-me-to-a-long-random-string",
+  "behind_cloudflare": true,
+  "cloudflare_only": false,
+  "cloudflare_ips_auto_update": false,
+  "slow_request_ms": 1000,
+  "event_log_size": 200,
+  "fail_open": false,
+  "retry_idempotent": true,
+  "slow_start_seconds": 15,
+  "add_origin_header": false,
+  "resp_headers_remove": ["Server", "X-Powered-By"],
+  "resp_headers_set": {"X-Content-Type-Options": "nosniff"},
+  "access_log": false,
+  "log_format": "text",
+  "log_level": "info",
+  "max_header_bytes": 65536,
+  "max_body_bytes": 0,
+  "max_concurrent": 0,
+  "groups": {
+    "production": {
+      "origins": [
+        {
+          "name": "web1",
+          "url": "http://10.0.0.11:8080",
+          "health_url": "http://10.0.0.11:8080/health.json",
+          "weight": 1,
+          "max_inflight": 0
+        },
+        {
+          "name": "web2",
+          "url": "http://10.0.0.12:8080",
+          "health_url": "http://10.0.0.12:8080/health.json",
+          "weight": 1
+        }
+      ]
+    },
+    "staging": {
+      "strategy": "round_robin",
+      "origins": [
+        {
+          "name": "stage1",
+          "url": "http://10.0.0.21:8080",
+          "health_url": "http://10.0.0.21:8080/health.json",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "hosts": {
+    "*.example.com": {
+      "group": "production"
+    },
+    "beta.example.com": {
+      "group": "staging"
+    },
+    "test.example.com": {
+      "group": "production",
+      "host_override": "www.example.com"
+    },
+    "www.example.com": {
+      "group": "production"
+    }
+  },
+  "default_group": "",
+  "health": {
+    "interval_seconds": 5,
+    "timeout_seconds": 2,
+    "rise": 2,
+    "fall": 2,
+    "require_json": false,
+    "status_field": "status",
+    "healthy_values": [
+      "ok",
+      "up",
+      "healthy"
+    ],
+    "webhook_url": ""
+  },
+  "passive": {
+    "enabled": true,
+    "trip_after": 3,
+    "count_5xx": false
+  }
+}

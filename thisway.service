@@ -1,0 +1,28 @@
+[Unit]
+Description=thisway HTTP load balancer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/thisway -config /etc/thisway/config.json
+Restart=always
+RestartSec=2
+User=thisway
+Group=thisway
+
+# Allow binding ports below 1024 (e.g. :80/:443) without running as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+# Let persist_changes write origin/config edits back to the config file.
+ReadWritePaths=/etc/thisway
+ProtectHome=true
+PrivateTmp=true
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
