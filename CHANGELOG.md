@@ -4,6 +4,14 @@ All notable changes to the **thisway** binaries are documented here. This
 project adheres to [Semantic Versioning](https://semver.org/) and the format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.2] — 2026-07-28
+
+### Added
+- **RFC 7239 `Forwarded` header.** Origins now also receive the standardised
+  `Forwarded` header (`for=…;host=…;proto=…`) alongside the `X-Forwarded-*`
+  family — any inbound chain is preserved and this hop appended. `strip_xff`
+  now removes both the `X-Forwarded-For` and `Forwarded` headers.
+
 ## [1.0.1] — 2026-07-28
 
 ### Fixed
@@ -71,5 +79,6 @@ dependencies (Go standard library only) for `linux/amd64`, `linux/arm64`,
 - Prometheus `/metrics` (latency histograms, per-origin counters) and
   structured logs (text/JSON) with `CF-Ray` correlation.
 
+[1.0.2]: https://github.com/ijasonwhite/thisway-lb/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ijasonwhite/thisway-lb/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ijasonwhite/thisway-lb/releases/tag/v1.0.0
