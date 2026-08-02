@@ -4,6 +4,41 @@ All notable changes to the **thisway** binaries are documented here. This
 project adheres to [Semantic Versioning](https://semver.org/) and the format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.0] — 2026-08-02
+
+### Added
+- **Public admin hostname.** `web_public_host` (e.g. `lb1.example.com`) serves
+  the browser control plane through the main `:80`/`:443` listeners instead of
+  the loopback `web_listen` port, so the panel is reachable in a browser with no
+  SSH tunnel. Cloudflare-fronted by design: the socket peer must be a Cloudflare
+  edge IP (making `CF-Connecting-IP` trustworthy), `web_allowed_ips` is matched
+  against that real client IP, and password + session auth still apply. Runtime:
+  `ctl web-host <host>|off`.
+- **Two-factor authentication (TOTP).** Per-account authenticator codes
+  (RFC 6238; works with Google Authenticator / 1Password / Authy). Enrol from
+  the panel with a scannable **QR code** (bundled pure-Go, dependency-free QR
+  encoder) or a manual key; a pending secret only activates once you confirm a
+  working code, so a mis-scan can't lock you out. Recovery: `ctl web-mfa off
+  <username>`.
+- **Multiple admin accounts.** `web_users` — each with its own password and its
+  own optional MFA. Manage from the panel or `ctl web-user
+  list|add|remove|passwd|rename`. Existing single-account configs keep working.
+- **Origin response probe.** Send a one-off request straight to a single
+  origin's address with a chosen `Host` header and inspect the raw status,
+  headers and body (decoded, or a hex dump if binary) — from the panel's
+  **Test** button / **Probe** tab or the admin API. Spots an origin serving
+  wrong/corrupted content for a hostname without shelling in.
+- **Optional origin response validation with failover.** `validate_responses`
+  (off by default): before serving a 2xx text/HTML/JSON/XML response, verify the
+  decoded body is valid UTF-8; if an origin returns corrupted content its health
+  check can't see, the request fails over to another origin or returns `502` and
+  the origin is tripped via passive health. Bounded to bodies under 1 MiB, so
+  downloads and streaming are untouched.
+
+### Changed
+- **Redesigned login page** — a centred, branded card (theme-aware) with a
+  two-step reveal of the authenticator-code field when MFA is enabled.
+
 ## [1.0.2] — 2026-07-28
 
 ### Added

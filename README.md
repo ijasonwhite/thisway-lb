@@ -33,6 +33,19 @@ CLI. Cloudflare-native.
   latency percentiles, status/method/host/country/path/referrer breakdowns,
   per-origin reliability), plus full runtime management of origins, groups,
   hosts, TLS, and every runtime setting. Off by default, IP-allowlisted, login.
+- **Multi-user admin + 2FA** — multiple admin accounts, each with its own
+  password and optional **TOTP** two-factor (RFC 6238; QR or manual enrolment,
+  works with Google Authenticator / 1Password / Authy). Manage in-panel or via
+  `ctl web-user` / `ctl web-mfa`.
+- **Public admin hostname** — optionally serve the panel on a Cloudflare-fronted
+  hostname (`web_public_host`) instead of a loopback port: no SSH tunnel, with
+  Cloudflare-edge + IP-allowlist + password + 2FA all enforced.
+- **Origin response probe** — send a one-off request to a single origin with a
+  chosen `Host` header and inspect the raw status/headers/body (panel **Test**
+  button, **Probe** tab, or admin API) to catch a misbehaving origin fast.
+- **Response validation & failover** — optionally verify a 2xx text/JSON/XML
+  body is valid before serving; if an origin returns corrupted content its
+  health check can't see, fail over to another origin (or `502`) and trip it.
 - **CLI** (`thisway ctl`) — manage everything from the shell, no restart.
 - **Ops-friendly** — SIGHUP config reload, systemd socket activation, graceful
   shutdown, Prometheus `/metrics`, structured logs with `CF-Ray` correlation.
@@ -224,8 +237,15 @@ thisway ctl tls add cert=z.crt key=z.key   # add/replace an SNI cert (hot)
 thisway ctl cloudflare-only on          # serve only Cloudflare edge IPs
 thisway ctl affinity-cookie lb_aff      # signed-cookie affinity
 thisway ctl response-header set X-Content-Type-Options nosniff
+thisway ctl set validate_responses on   # fail over on garbled origin responses
 thisway ctl set log_level debug         # change a runtime setting live
 thisway ctl reload                      # re-read the config file (= SIGHUP)
+
+thisway ctl web-user add alice          # admin accounts (prompts for password)
+thisway ctl web-user list               # list accounts + whether 2FA is on
+thisway ctl web-mfa off alice           # disable an account's 2FA (recovery)
+thisway ctl web-host lb1.example.com    # serve the panel on a public CF host
+thisway ctl web-allow 203.0.113.5       # add an IP to the panel allowlist
 ```
 
 Run `thisway ctl` with no arguments for the full command list.
