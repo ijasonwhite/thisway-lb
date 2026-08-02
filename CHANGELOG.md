@@ -4,6 +4,21 @@ All notable changes to the **thisway** binaries are documented here. This
 project adheres to [Semantic Versioning](https://semver.org/) and the format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.1] — 2026-08-02
+
+### Added
+- **Content-aware health check** (`content_health_check`, off by default). On
+  top of the JSON heartbeat, the active checker fetches a real page
+  (`content_health_path`, default `/`) from each origin using
+  `content_health_host` as the `Host` header and requires the body to be valid
+  UTF-8 text. An origin serving corrupted/garbled content its heartbeat can't
+  see is marked unhealthy and pulled from rotation — and **auto-returns** once
+  its content recovers, with no manual drain. Any HTTP status is accepted as
+  long as the body is real text (a login/challenge page still passes); it only
+  trips on garbage bytes. Runtime-toggleable via `ctl set content_health_check /
+  content_health_host / content_health_path`, the admin API, and the Config tab.
+  Runs out of band on the health interval, so it adds no client latency.
+
 ## [1.1.0] — 2026-08-02
 
 ### Added

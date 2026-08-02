@@ -20,7 +20,9 @@ CLI. Cloudflare-native.
   **affinity** (rendezvous hashing, optional signed cookie), per-origin weights.
 - **Health** — active heartbeats (JSON status probe) plus a passive circuit
   breaker; idempotent requests retry on another origin; slow-start ramp for
-  recovered origins.
+  recovered origins. Optional **content-aware** check pulls an origin serving
+  garbled/corrupted bodies its heartbeat can't see, and auto-returns it once
+  the content recovers.
 - **TLS / SNI** — terminate HTTPS with multiple certificates selected per
   handshake by hostname; hot add/replace/remove, no restart. Ideal for a
   Cloudflare **Origin CA** cert per zone.
@@ -238,6 +240,8 @@ thisway ctl cloudflare-only on          # serve only Cloudflare edge IPs
 thisway ctl affinity-cookie lb_aff      # signed-cookie affinity
 thisway ctl response-header set X-Content-Type-Options nosniff
 thisway ctl set validate_responses on   # fail over on garbled origin responses
+thisway ctl set content_health_check on # pull origins serving garbled content
+thisway ctl set content_health_host example.com  # Host header for the content probe
 thisway ctl set log_level debug         # change a runtime setting live
 thisway ctl reload                      # re-read the config file (= SIGHUP)
 
